@@ -295,39 +295,42 @@ private struct CalendarDayCell: View {
                         .stroke(borderColor, lineWidth: isToday ? 1.6 : 0)
                 )
 
-            VStack(spacing: 3) {
+            VStack(spacing: 2) {
                 Text(dayNumber)
                     .font(.caption.weight(isToday ? .bold : .medium))
                     .foregroundStyle(numberColor)
 
+                // Day-quality symbol (star / sparkles / crown). Visually de-emphasized
+                // so it doesn't compete with the more informative symptom markers.
                 if let symbol = state.symbolName {
                     Image(systemName: symbol)
-                        .font(.caption2)
+                        .font(.system(size: 8))
                         .foregroundStyle(state.tint)
                         .symbolRenderingMode(.hierarchical)
                 } else {
                     // Reserve space so cells with/without symbol have same height.
-                    Color.clear.frame(height: 12)
+                    Color.clear.frame(height: 8)
                 }
 
-                // Symptom marker row
+                // Symptom marker row — these are the ones the user actually scans for,
+                // so they get more visual weight than the day-quality symbol above.
                 if symptomMarkers.isEmpty {
-                    Color.clear.frame(height: 8)
+                    Color.clear.frame(height: 14)
                 } else {
-                    HStack(spacing: 2) {
+                    HStack(spacing: 3) {
                         ForEach(visibleMarkers) { marker in
                             SymptomMarkerDot(marker: marker)
                         }
                         if hiddenMarkerCount > 0 {
                             Text("+\(hiddenMarkerCount)")
-                                .font(.system(size: 8, weight: .bold))
+                                .font(.system(size: 9, weight: .bold))
                                 .foregroundStyle(.secondary)
                         }
                     }
-                    .frame(height: 8)
+                    .frame(height: 14)
                 }
             }
-            .padding(.vertical, 4)
+            .padding(.vertical, 3)
         }
         .aspectRatio(1, contentMode: .fit)
         .opacity(isInDisplayedMonth ? 1 : 0.32)
@@ -423,18 +426,19 @@ struct SymptomMarker: Identifiable, Equatable {
     ]
 }
 
-private struct SymptomMarkerDot: View {
+struct SymptomMarkerDot: View {
     let marker: SymptomMarker
+    var size: CGFloat = 14
 
     var body: some View {
         ZStack {
             Circle()
                 .fill(marker.tint.opacity(0.22))
             Image(systemName: marker.symbolName)
-                .font(.system(size: 5, weight: .bold))
+                .font(.system(size: size * 0.62, weight: .bold))
                 .foregroundStyle(marker.tint)
         }
-        .frame(width: 9, height: 9)
+        .frame(width: size, height: size)
         .accessibilityHidden(true) // already covered by the cell's accessibilityLabel
     }
 }
