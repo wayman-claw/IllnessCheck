@@ -111,7 +111,7 @@ struct HomeView: View {
 
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(spacing: 12) {
-                    ForEach(Achievement.allCases) { achievement in
+                    ForEach(sortedAchievements, id: \.self) { achievement in
                         AchievementBadge(
                             achievement: achievement,
                             earned: insights.earnedAchievements.contains(achievement)
@@ -122,6 +122,16 @@ struct HomeView: View {
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    /// Achievements with all earned ones first (in their canonical \`Achievement.allCases\`
+    /// order so already-unlocked badges keep a stable layout) followed by locked
+    /// ones (also canonical). The user sees their progress front-and-center.
+    private var sortedAchievements: [Achievement] {
+        let earnedSet = Set(insights.earnedAchievements)
+        let earned = Achievement.allCases.filter { earnedSet.contains($0) }
+        let locked = Achievement.allCases.filter { !earnedSet.contains($0) }
+        return earned + locked
     }
 
     // MARK: - Overview tiles
